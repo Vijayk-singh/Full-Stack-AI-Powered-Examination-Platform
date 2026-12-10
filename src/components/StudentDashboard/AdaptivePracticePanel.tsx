@@ -63,7 +63,8 @@ export default function AdaptivePracticePanel() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [expanded, setExpanded] = useState<string | null>(null);
-  const [revealed, setRevealed] = useState<Record<string, boolean>>({});
+  const [solutions, setSolutions] = useState<Record<string, { correctAnswer: any; explanation: string }>>({});
+  const [solutionLoading, setSolutionLoading] = useState<Record<string, boolean>>({});
 
   const generatePlan = async (event?: React.FormEvent) => {
     event?.preventDefault();
@@ -73,7 +74,8 @@ export default function AdaptivePracticePanel() {
     setError('');
     setPlan(null);
     setExpanded(null);
-    setRevealed({});
+    setSolutions({});
+    setSolutionLoading({});
 
     try {
       const params = new URLSearchParams({
@@ -250,15 +252,40 @@ export default function AdaptivePracticePanel() {
                             <div className="mt-3">
                               <button
                                 type="button"
-                                onClick={() => setRevealed(current => ({ ...current, [question.id]: !current[question.id] }))}
-                                className="text-xs font-semibold text-indigo-700 hover:underline"
+                                disabled={Boolean(solutionLoading[question.id])}
+                                onClick={async () => {
+                                  if (solutions[question.id]) {
+                                    setSolutions(current => {
+                                      const next = { ...current };
+                                      delete next[question.id];
+                                      return next;
+                                    });
+                                    return;
+                                  }
+
+                                  setSolutionLoading(current => ({ ...current, [question.id]: true }));
+                                  try {
+                                    const response = await fetch(
+                                      `/api/ai/adaptive-practice/solution?questionId=${encodeURIComponent(question.id)}`,
+                                      { headers: { Authorization: `Bearer ${token}` } }
+                                    );
+                                    const payload = await response.json();
+                                    if (!response.ok) throw new Error(payload.message || 'Could not load the verified answer.');
+                                    setSolutions(current => ({ ...current, [question.id]: payload.data }));
+                                  } catch (err: any) {
+                                    setError(err.message || 'Could not load the verified answer.');
+                                  } finally {
+                                    setSolutionLoading(current => ({ ...current, [question.id]: false }));
+                                  }
+                                }}
+                                className="text-xs font-semibold text-indigo-700 hover:underline disabled:opacity-50"
                               >
-                                {revealed[question.id] ? 'Hide verified solution' : 'Reveal verified answer'}
+                                {solutionLoading[question.id] ? 'Loading answer...' : solutions[question.id] ? 'Hide verified solution' : 'Reveal verified answer'}
                               </button>
-                              {revealed[question.id] && (
+                              {solutions[question.id] && (
                                 <div className="mt-2 p-3 rounded-lg bg-emerald-50 border border-emerald-100">
-                                  <p className="text-xs font-semibold text-emerald-800">{answerLabel(question.correctAnswer)}</p>
-                                  {question.explanation && <p className="text-xs text-emerald-900 mt-1 whitespace-pre-wrap">{question.explanation}</p>}
+                                  <p className="text-xs font-semibold text-emerald-800">{answerLabel(solutions[question.id].correctAnswer)}</p>
+                                  {solutions[question.id].explanation && <p className="text-xs text-emerald-900 mt-1 whitespace-pre-wrap">{solutions[question.id].explanation}</p>}
                                 </div>
                               )}
                             </div>
