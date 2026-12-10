@@ -292,11 +292,7 @@ Do not include any question not found in the source text. If no complete questio
     const filter: any = { category: 'PYQ' };
     const examName = (input.exam || '').trim();
     if (examName) {
-      const escapedExam = examName.replace(/[.*+?^${}()|[\]\\]/g, '\\  /**
-   * PDF PYQ analysis.
-   */
-');
-      filter.exam = { $regex: escapedExam, $options: 'i' };
+      filter.exam = examName;
     }
     if (input.fromYear || input.toYear) {
       filter.examYear = {};
