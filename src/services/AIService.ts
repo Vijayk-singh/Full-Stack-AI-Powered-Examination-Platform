@@ -180,7 +180,8 @@ For every question return:
 - type: MCQ, MULTIPLE_CORRECT, TRUE_FALSE, NUMERICAL, or SUBJECTIVE
 - options: options exactly as shown, or [] when there are no options
 - correctAnswer: the answer only if an answer key or explicit solution appears in this document; otherwise ""
-- answerVerified: true only when the answer is explicitly supported by an answer key/solution in this document
+- answerKeyFound: true only when an answer appears in this uploaded paper or its attached answer key
+- answerVerified: always false at extraction time; a human reviewer must verify it later
 - explanation: explanation only if supported by the source; otherwise ""
 - difficulty: EASY, MEDIUM, or HARD (estimate only if the question supports a reasonable estimate)
 - subject: concise subject name
@@ -197,7 +198,7 @@ Return ONLY valid JSON:
       "type": "MCQ",
       "options": ["string"],
       "correctAnswer": "",
-      "answerVerified": false,
+      "answerKeyFound": false,\n      "answerVerified": false,
       "explanation": "",
       "difficulty": "MEDIUM",
       "subject": "Computer Science",
@@ -226,17 +227,17 @@ Do not include any question not found in the source text. If no complete questio
       const questions = extracted
         .filter((question: any) => question && typeof question.questionText === 'string' && question.questionText.trim())
         .map((question: any) => {
-          const hasVerifiedAnswer =
-            question.answerVerified === true &&
+          const hasAnswerKey = question.answerKeyFound === true &&
             question.correctAnswer !== null &&
             question.correctAnswer !== undefined &&
             question.correctAnswer !== '';
           return {
             ...question,
-            correctAnswer: hasVerifiedAnswer ? question.correctAnswer : '',
-            answerVerified: hasVerifiedAnswer,
+            correctAnswer: hasAnswerKey ? question.correctAnswer : '',
+            answerKeyFound: hasAnswerKey,
+            answerVerified: false,
             options: Array.isArray(question.options) ? question.options : [],
-            explanation: hasVerifiedAnswer && typeof question.explanation === 'string' ? question.explanation : '',
+            explanation: hasAnswerKey && typeof question.explanation === 'string' ? question.explanation : '',
             subject: typeof question.subject === 'string' && question.subject.trim() ? question.subject.trim() : 'General',
             topic: typeof question.topic === 'string' && question.topic.trim() ? question.topic.trim() : 'Unclassified',
             marks: Number.isFinite(Number(question.marks)) ? Number(question.marks) : 1,
