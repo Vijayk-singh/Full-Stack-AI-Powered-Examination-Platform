@@ -8,6 +8,7 @@ export interface IQuestion extends Document {
   questionText: string;
   type: QuestionType;
   options: string[]; // Used for MCQ, MULTIPLE_CORRECT, and TRUE_FALSE (e.g. ["True", "False"])
+  answerKeyFound?: boolean;
   answerVerified?: boolean;
   correctAnswer: any; // E.g., number index (MCQ), number indexes array (MULTIPLE_CORRECT), "true"/"false" (TRUE_FALSE), number/text (NUMERICAL), criteria string (SUBJECTIVE)
   explanation?: string;
@@ -39,6 +40,7 @@ const QuestionSchema = new Schema<IQuestion>(
     },
     options: [{ type: String }],
     correctAnswer: { type: Schema.Types.Mixed, required: true },
+    answerKeyFound: { type: Boolean, default: false },
     answerVerified: { type: Boolean, default: false },
     explanation: { type: String, default: '' },
     difficulty: { 
