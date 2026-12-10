@@ -29,6 +29,18 @@ export class QuestionService {
       throw new Error('Missing required fields: questionText, subjectId, topicId, createdBy');
     }
 
+    if (questionData.category === 'PYQ' && questionData.exam && Number.isInteger(Number(questionData.examYear))) {
+      const existing = await questionRepository.findPYQDuplicate(
+        String(questionData.exam).trim(),
+        Number(questionData.examYear),
+        String(questionData.questionText).trim(),
+      );
+      if (existing) {
+        return existing;
+      }
+    }
+
+    questionData.questionText = String(questionData.questionText).trim();
     return questionRepository.create(questionData);
   }
 
