@@ -1,4 +1,5 @@
 import { aiService } from '../services/AIService';
+import { adaptivePracticeService } from '../services/AdaptivePracticeService';
 import { verifyAuth } from '../utils/auth';
 import { successResponse, handleRouteError, errorResponse } from '../utils/response';
 
@@ -92,6 +93,36 @@ export class AIController {
 
       const analysis = await aiService.analyzePYQWeightage(buffer);
       return successResponse(analysis, 'PYQ weightage analysis completed successfully');
+    } catch (error) {
+      return handleRouteError(error);
+    }
+  }
+
+  async getAdaptivePractice(req: Request) {
+    try {
+      const user = verifyAuth(req, ['STUDENT']);
+      if (!checkRateLimit(user.userId, 20, 60 * 60 * 1000)) {
+        return errorResponse('Too many practice-plan requests. Please try again later.', 429);
+      }
+
+      const { searchParams } = new URL(req.url);
+      const exam = (searchParams.get('exam') || '').trim();
+      const subject = (searchParams.get('subject') || '').trim();
+      const limit = Number(searchParams.get('limit') || 10);
+
+      if (exam.length > 100 || subject.length > 120) {
+        return errorResponse('Exam or subject filter is too long.', 400);
+      }
+      if (!Number.isInteger(limit) || limit < 5 || limit > 20) {
+        return errorResponse('Question limit must be an integer from 5 to 20.', 400);
+      }
+
+      const plan = await adaptivePracticeService.buildPlan(user.userId, {
+        exam,
+        subject,
+        limit,
+      });
+      return successResponse(plan, 'Personalized practice plan generated');
     } catch (error) {
       return handleRouteError(error);
     }
