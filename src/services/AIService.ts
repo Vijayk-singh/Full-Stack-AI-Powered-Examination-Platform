@@ -198,7 +198,8 @@ Return ONLY valid JSON:
       "type": "MCQ",
       "options": ["string"],
       "correctAnswer": "",
-      "answerKeyFound": false,\n      "answerVerified": false,
+      "answerKeyFound": false,
+      "answerVerified": false,
       "explanation": "",
       "difficulty": "MEDIUM",
       "subject": "Computer Science",
@@ -374,6 +375,17 @@ Do not include any question not found in the source text. If no complete questio
       })
       .sort((a, b) => b.questionCount - a.questionCount);
 
+    const totalMarks = groupedTopics.reduce((sum, topic) => sum + topic.totalMarks, 0);
+    const topicsWithWeightage = groupedTopics.map((topic) => ({
+      ...topic,
+      questionSharePct: totalQuestions
+        ? Number(((topic.questionCount / totalQuestions) * 100).toFixed(1))
+        : 0,
+      marksSharePct: totalMarks
+        ? Number(((topic.totalMarks / totalMarks) * 100).toFixed(1))
+        : 0,
+    }));
+
     return {
       exam: examName || 'All exams',
       fromYear: input.fromYear,
@@ -381,7 +393,7 @@ Do not include any question not found in the source text. If no complete questio
       totalQuestions,
       topicCount: groupedTopics.length,
       partial: totalQuestions > MAX_RECORDS,
-      topics: groupedTopics,
+      topics: topicsWithWeightage,
     };
   }
 
