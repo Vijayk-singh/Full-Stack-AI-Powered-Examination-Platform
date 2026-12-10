@@ -49,6 +49,7 @@ export class AdaptivePracticeService {
     const candidateFilter: any = { category: 'PYQ' };
     if (exam) candidateFilter.exam = exam;
 
+    const candidatePoolTotal = await questionRepository.count(candidateFilter);
     const candidates: any[] = await questionRepository.list(candidateFilter, 2000, 0);
     const scopedCandidates = subjectFilter
       ? candidates.filter((question) =>
@@ -151,13 +152,16 @@ export class AdaptivePracticeService {
     }).filter((entry) => entry.pool.length > 0);
 
     const selected: any[] = [];
+    const perTopicCap = topicQueues.length
+      ? Math.max(3, Math.ceil(limit / topicQueues.length))
+      : 0;
     // Round-robin passes ensure broad topic coverage before selecting a second
     // or third question from the same topic.
     while (selected.length < limit) {
       let addedThisPass = false;
       for (const entry of topicQueues) {
         if (selected.length >= limit) break;
-        if (entry.selected >= 3 || entry.cursor >= entry.pool.length) continue;
+        if (entry.selected >= perTopicCap || entry.cursor >= entry.pool.length) continue;
 
         const question = entry.pool[entry.cursor++];
         entry.selected += 1;
@@ -201,6 +205,8 @@ export class AdaptivePracticeService {
       recommendedQuestions: selected.length,
       historyAttemptsAnalyzed: history.length,
       uniqueRecentQuestions: uniqueAttempted.size,
+      candidatePoolTotal,
+      candidatePoolTruncated: candidatePoolTotal > 2000,
       selectionMethod: 'explainable-topic-priority-round-robin',
       scoringWeights: {
         weakness: 0.55,
@@ -209,9 +215,13 @@ export class AdaptivePracticeService {
       },
       topicPriorities: topicSummary,
       questions: selected,
-      note: selected.length < limit
-        ? 'Fewer unseen PYQs were available than requested. Import more papers or broaden the exam filter.'
-        : 'Questions are selected from saved PYQs and recent attempts are excluded. Answer keys are shown only when marked as verified.',
+      note: candidatePoolTotal === 0
+        ? 'No PYQs are available for this exam filter. Import previous-year papers first.'
+        : selected.length < limit
+          ? 'Fewer unseen PYQs were available than requested. Import more papers or broaden the exam filter.'
+          : candidatePoolTotal > 2000
+            ? 'The candidate pool exceeded the 2,000-question analysis limit. The plan uses the first 2,000 matching records.'
+            : 'Questions are selected from saved PYQs and recent attempts are excluded. Answer keys are shown only when marked as verified.',
     };
   }
 }
