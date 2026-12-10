@@ -34,3 +34,35 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## PYQ Analysis and Topic-wise Practice
+
+The student dashboard includes a PYQ explorer backed by the saved question bank.
+
+### Import workflow
+
+1. A teacher/admin uploads one question-paper PDF and records its exam name and paper year.
+2. The extraction step keeps the question text, options, subject, topic, marks and source year.
+3. The preview is reviewed before saving questions with category `PYQ`.
+4. Re-importing the exact same question for the same exam/year returns the existing record rather than inserting a duplicate.
+
+Questions extracted from a PDF are **not automatically treated as verified answer keys**. An extracted answer key is marked as detected, while `answerVerified` remains false until a reviewer checks it.
+
+### Student analysis
+
+The student dashboard can filter saved PYQs by exam and year range. It groups the original saved questions by subject/topic and shows:
+- Number of saved questions for each topic
+- Per-year distribution within the selected range
+- Original question text and options, with exam/year metadata
+- Explanations/answers only when the answer has been marked verified
+
+The report counts stored question records. It does not ask a language model to invent frequency statistics or predict future questions.
+
+### Analysis endpoint
+
+`GET /api/ai/pyq-analysis?exam=GATE%20CSE&fromYear=2017&toYear=2026`
+
+Requires a signed-in user. The response is aggregated from records with `category: PYQ`.
+
+**Current limitation:** upload one paper per year and use consistent exam naming (for example, always `GATE CSE`). The extraction step processes up to 24,000 characters per PDF, so long papers may need to be split or processed through an OCR-enabled path. Always review extracted questions and manually verify answer keys before making them visible as correct answers.
+

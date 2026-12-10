@@ -97,6 +97,40 @@ export class AIController {
     }
   }
 
+  async getPYQAnalysis(req: Request) {
+    try {
+      const user = verifyAuth(req);
+      if (!checkRateLimit(user.userId, 30, 60 * 60 * 1000)) {
+        return errorResponse('Too many PYQ analysis requests. Please try again later.', 429);
+      }
+
+      const { searchParams } = new URL(req.url);
+      const exam = (searchParams.get('exam') || '').trim();
+      const fromYearRaw = searchParams.get('fromYear');
+      const toYearRaw = searchParams.get('toYear');
+      const fromYear = fromYearRaw ? Number(fromYearRaw) : undefined;
+      const toYear = toYearRaw ? Number(toYearRaw) : undefined;
+
+      if (exam.length > 100) {
+        return errorResponse('Exam name must be 100 characters or fewer.', 400);
+      }
+      if (fromYear !== undefined && (!Number.isInteger(fromYear) || fromYear < 1950 || fromYear > 2100)) {
+        return errorResponse('fromYear must be a valid year.', 400);
+      }
+      if (toYear !== undefined && (!Number.isInteger(toYear) || toYear < 1950 || toYear > 2100)) {
+        return errorResponse('toYear must be a valid year.', 400);
+      }
+      if (fromYear !== undefined && toYear !== undefined && fromYear > toYear) {
+        return errorResponse('fromYear cannot be later than toYear.', 400);
+      }
+
+      const analysis = await aiService.getStoredPYQAnalysis({ exam, fromYear, toYear });
+      return successResponse(analysis, 'PYQ topic analysis loaded from saved question records');
+    } catch (error) {
+      return handleRouteError(error);
+    }
+  }
+
   async generateReport(req: Request) {
     try {
       const user = verifyAuth(req);

@@ -8,6 +8,8 @@ export interface IQuestion extends Document {
   questionText: string;
   type: QuestionType;
   options: string[]; // Used for MCQ, MULTIPLE_CORRECT, and TRUE_FALSE (e.g. ["True", "False"])
+  answerKeyFound?: boolean;
+  answerVerified?: boolean;
   correctAnswer: any; // E.g., number index (MCQ), number indexes array (MULTIPLE_CORRECT), "true"/"false" (TRUE_FALSE), number/text (NUMERICAL), criteria string (SUBJECTIVE)
   explanation?: string;
   difficulty: DifficultyLevel;
@@ -38,6 +40,8 @@ const QuestionSchema = new Schema<IQuestion>(
     },
     options: [{ type: String }],
     correctAnswer: { type: Schema.Types.Mixed, required: true },
+    answerKeyFound: { type: Boolean, default: false },
+    answerVerified: { type: Boolean, default: false },
     explanation: { type: String, default: '' },
     difficulty: { 
       type: String, 
@@ -64,5 +68,8 @@ const QuestionSchema = new Schema<IQuestion>(
   },
   { timestamps: true }
 );
+
+// Support topic-wise PYQ filtering without scanning the full question bank.
+QuestionSchema.index({ category: 1, exam: 1, examYear: 1, subjectId: 1, topicId: 1 });
 
 export default mongoose.models.Question || mongoose.model<IQuestion>('Question', QuestionSchema);
