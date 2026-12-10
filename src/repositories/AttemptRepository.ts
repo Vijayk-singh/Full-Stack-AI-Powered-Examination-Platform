@@ -49,6 +49,21 @@ export class AttemptRepository {
       .skip(skip);
   }
 
+  async getPracticeHistory(studentId: string, limit = 80): Promise<any[]> {
+    await this.connect();
+    const safeLimit = Math.max(1, Math.min(Math.floor(limit) || 80, 200));
+    return Attempt.find({
+      studentId: new mongoose.Types.ObjectId(studentId),
+      isCompleted: true,
+    })
+      .sort({ createdAt: -1 })
+      .limit(safeLimit)
+      .populate({
+        path: 'answers.questionId',
+        populate: [{ path: 'subjectId' }, { path: 'topicId' }],
+      });
+  }
+
   async getRecentAttempts(studentId: string, limit = 5): Promise<IAttempt[]> {
     await this.connect();
     return Attempt.find({ studentId, isCompleted: true })
