@@ -13,6 +13,16 @@ export class QuestionRepository {
     return Question.findById(id).populate('subjectId').populate('topicId');
   }
 
+  async findPYQDuplicate(exam: string, examYear: number, questionText: string): Promise<IQuestion | null> {
+    await this.connect();
+    return Question.findOne({
+      category: 'PYQ',
+      exam,
+      examYear,
+      questionText: questionText.trim(),
+    });
+  }
+
   async create(questionData: Partial<IQuestion>): Promise<IQuestion> {
     await this.connect();
     const question = new Question(questionData);

@@ -9,6 +9,8 @@ import ActiveSubscriptionBanner from './StudentDashboard/ActiveSubscriptionBanne
 import DashboardStats from './StudentDashboard/DashboardStats';
 import AvailableTests from './StudentDashboard/AvailableTests';
 import RecentAttempts from './StudentDashboard/RecentAttempts';
+import PYQAnalysisPanel from './StudentDashboard/PYQAnalysisPanel';
+import AdaptivePracticePanel from './StudentDashboard/AdaptivePracticePanel';
 
 export default function StudentDashboard() {
   const token = useAppSelector(state => state.auth.accessToken);
@@ -90,6 +92,10 @@ export default function StudentDashboard() {
       />
 
       <DashboardStats stats={stats} />
+
+      <PYQAnalysisPanel />
+
+      <AdaptivePracticePanel />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div className="lg:col-span-2 flex flex-col gap-8">
