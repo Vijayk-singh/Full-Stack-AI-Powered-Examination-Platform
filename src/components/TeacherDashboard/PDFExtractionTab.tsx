@@ -78,9 +78,10 @@ export default function PDFExtractionTab() {
           exam: exam.trim(),
           examYear: Number(examYear),
           category: 'PYQ',
-          answerVerified: q.answerVerified === true,
-          correctAnswer: q.answerVerified === true ? q.correctAnswer : '',
-          explanation: q.answerVerified === true ? (q.explanation || '') : '',
+          answerKeyFound: q.answerKeyFound === true,
+          answerVerified: false,
+          correctAnswer: q.answerKeyFound === true ? q.correctAnswer : '',
+          explanation: q.answerKeyFound === true ? (q.explanation || '') : '',
           options: Array.isArray(q.options) ? q.options : [],
           marks: Number(q.marks || 1),
           negativeMarks: Number(q.negativeMarks || 0),
@@ -218,15 +219,15 @@ export default function PDFExtractionTab() {
                 {Array.isArray(q.options) && q.options.length > 0 && (
                   <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                     {q.options.map((opt: string, oi: number) => (
-                      <li key={oi} className={`p-2 rounded border ${q.answerVerified && Number(q.correctAnswer) === oi ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>
+                      <li key={oi} className={`p-2 rounded border ${q.answerVerified === true && Number(q.correctAnswer) === oi ? 'bg-emerald-50 border-emerald-300 text-emerald-700' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>
                         {String.fromCharCode(65 + oi)}. {opt}
                       </li>
                     ))}
                   </ul>
                 )}
-                {q.answerVerified && q.explanation && (
+                {q.answerKeyFound && q.explanation && (
                   <p className="mt-3 text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-lg">
-                    <strong>Source explanation:</strong> {q.explanation}
+                    <strong>Extracted explanation (not yet verified):</strong> {q.explanation}
                   </p>
                 )}
               </div>
