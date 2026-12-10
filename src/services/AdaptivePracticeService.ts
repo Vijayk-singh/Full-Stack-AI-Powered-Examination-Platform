@@ -180,7 +180,6 @@ export class AdaptivePracticeService {
           exam: String(question.exam || exam || ''),
           examYear: question.examYear ? Number(question.examYear) : null,
           answerVerified: verified,
-          ...(verified ? { correctAnswer: question.correctAnswer, explanation: String(question.explanation || '') } : {}),
           topicPriority: entry.topic.priority,
           recommendationReason: entry.topic.reason,
         });
