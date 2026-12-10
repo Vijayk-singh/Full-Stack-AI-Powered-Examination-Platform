@@ -284,6 +284,8 @@ Do not include any question not found in the source text. If no complete questio
       topic: string;
       questionCount: number;
       totalMarks: number;
+      questionSharePct: number;
+      marksSharePct: number;
       years: number[];
       yearCounts: Array<{ year: number; count: number }>;
       questions: Array<Record<string, any>>;
