@@ -121,7 +121,9 @@ describe('AdaptivePracticeService', () => {
     const verified = plan.questions.find((item) => item.id === 'verified');
     const unverified = plan.questions.find((item) => item.id === 'unverified');
 
-    expect(verified?.correctAnswer).toBe(1);
+    expect(verified?.answerVerified).toBe(true);
+    expect(unverified?.answerVerified).toBe(false);
+    expect(verified).not.toHaveProperty('correctAnswer');
     expect(unverified).not.toHaveProperty('correctAnswer');
   });
 
