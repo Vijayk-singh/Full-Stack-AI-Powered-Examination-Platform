@@ -89,7 +89,7 @@ It then removes question IDs found in the student's last 80 completed attempts, 
 
 Optional filters: `subject`; valid limit is 5–20. Only authenticated students can request a plan.
 
-The response includes topic scores, the reason for each recommendation, the scoring weights and the selected question records. Correct answers and explanations are returned only when a question has `answerVerified: true`.
+The response includes topic scores, the reason for each recommendation, the scoring weights and the selected question records. It never returns answer keys in bulk. When a student requests a solution, `GET /api/ai/adaptive-practice/solution?questionId=<id>` checks that the question is a saved PYQ with `answerVerified: true` before returning its answer and explanation.
 
 ### Tests
 
