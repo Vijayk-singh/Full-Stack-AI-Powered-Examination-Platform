@@ -66,3 +66,38 @@ Requires a signed-in user. The response is aggregated from records with `categor
 
 **Current limitation:** upload one paper per year and use consistent exam naming (for example, always `GATE CSE`). The extraction step processes up to 24,000 characters per PDF, so long papers may need to be split or processed through an OCR-enabled path. Always review extracted questions and manually verify answer keys before making them visible as correct answers.
 
+
+## Adaptive Practice Planner
+
+The student dashboard also includes an explainable practice-selection service. It uses saved PYQs and the student's recent completed attempts; it does not call an LLM to choose the questions.
+
+### Ranking rule
+
+For each subject/topic pair, the planner calculates:
+
+`priority = 0.55 × weakness + 0.25 × PYQ_frequency + 0.20 × under_practice`
+
+- **Weakness:** `1 - recent topic accuracy`; topics with no graded history use a neutral cold-start value.
+- **PYQ frequency:** topic question count divided by the largest topic count in the selected question bank.
+- **Under-practice:** `1 / (1 + ln(1 + attempts))`.
+
+It then removes question IDs found in the student's last 80 completed attempts, favors difficulty based on observed accuracy, and uses round-robin topic selection to spread a session across topics. A topic cap is adjusted to the number of available topics so the requested session size can still be filled when possible.
+
+### Endpoint
+
+`GET /api/ai/adaptive-practice?exam=GATE%20CSE&limit=10`
+
+Optional filters: `subject`; valid limit is 5–20. Only authenticated students can request a plan.
+
+The response includes topic scores, the reason for each recommendation, the scoring weights and the selected question records. Correct answers and explanations are returned only when a question has `answerVerified: true`.
+
+### Tests
+
+Run the focused service tests with:
+
+```bash
+npm test -- --runInBand AdaptivePracticeService.spec.ts
+```
+
+The scoring weights are initial product heuristics and should be evaluated against real learner outcomes before being tuned. They are not model-trained parameters or a claim that the planner improves exam scores.
+
