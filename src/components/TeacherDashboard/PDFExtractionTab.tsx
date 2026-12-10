@@ -79,7 +79,7 @@ export default function PDFExtractionTab() {
           examYear: Number(examYear),
           category: 'PYQ',
           answerKeyFound: q.answerKeyFound === true,
-          answerVerified: false,
+          answerVerified: q.answerKeyFound === true && q.answerVerified === true,
           correctAnswer: q.answerKeyFound === true ? q.correctAnswer : '',
           explanation: q.answerKeyFound === true ? (q.explanation || '') : '',
           options: Array.isArray(q.options) ? q.options : [],
@@ -228,10 +228,28 @@ export default function PDFExtractionTab() {
                 </div>
                 <div className="flex flex-wrap gap-2 mb-3">
                   <span className="px-2 py-1 bg-slate-100 text-[10px] rounded text-slate-600 font-semibold">{q.difficulty || 'MEDIUM'}</span>
-                  <span className={`px-2 py-1 text-[10px] rounded font-semibold ${q.answerKeyFound ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>
-                    {q.answerKeyFound ? 'Answer key detected · review needed' : 'No answer key detected'}
+                  <span className={`px-2 py-1 text-[10px] rounded font-semibold ${q.answerVerified ? 'bg-emerald-50 text-emerald-700' : q.answerKeyFound ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>
+                    {q.answerVerified ? 'Answer key verified by reviewer' : q.answerKeyFound ? 'Answer key detected · review needed' : 'No answer key detected'}
                   </span>
                 </div>
+                {q.answerKeyFound && (
+                  <div className="mt-2 p-3 rounded-lg border border-amber-100 bg-amber-50/60">
+                    <p className="text-xs text-amber-900">
+                      Extracted answer: <strong>{Array.isArray(q.correctAnswer) ? q.correctAnswer.join(', ') : String(q.correctAnswer)}</strong>
+                    </p>
+                    <label className="flex items-start gap-2 mt-2 text-xs text-slate-700 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={q.answerVerified === true}
+                        onChange={(event) => setPdfResultQuestions(current => current.map((item, itemIndex) =>
+                          itemIndex === idx ? { ...item, answerVerified: event.target.checked } : item
+                        ))}
+                        className="mt-0.5"
+                      />
+                      I checked this answer against the supplied answer key and confirm it is correct.
+                    </label>
+                  </div>
+                )}
                 {Array.isArray(q.options) && q.options.length > 0 && (
                   <ul className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                     {q.options.map((opt: string, oi: number) => (
