@@ -69,4 +69,7 @@ const QuestionSchema = new Schema<IQuestion>(
   { timestamps: true }
 );
 
+// Support topic-wise PYQ filtering without scanning the full question bank.
+QuestionSchema.index({ category: 1, exam: 1, examYear: 1, subjectId: 1, topicId: 1 });
+
 export default mongoose.models.Question || mongoose.model<IQuestion>('Question', QuestionSchema);
