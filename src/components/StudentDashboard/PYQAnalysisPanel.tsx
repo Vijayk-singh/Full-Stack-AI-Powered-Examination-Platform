@@ -23,6 +23,8 @@ type PYQTopic = {
   topic: string;
   questionCount: number;
   totalMarks: number;
+  questionSharePct: number;
+  marksSharePct: number;
   years: number[];
   yearCounts: Array<{ year: number; count: number }>;
   questions: PYQQuestion[];
@@ -223,7 +225,10 @@ export default function PYQAnalysisPanel() {
                           <p className="text-sm font-semibold text-slate-800 truncate">{topic.topic}</p>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className="text-sm font-bold text-slate-800 tabular-nums">{topic.questionCount}</span>
+                          <div className="text-right shrink-0">
+                            <span className="block text-sm font-bold text-slate-800 tabular-nums">{topic.questionCount} PYQs</span>
+                            <span className="block text-[10px] text-slate-500">{topic.questionSharePct}% of questions</span>
+                          </div>
                           {active ? <ChevronUp className="w-4 h-4 text-slate-500" /> : <ChevronDown className="w-4 h-4 text-slate-500" />}
                         </div>
                       </div>
@@ -249,6 +254,7 @@ export default function PYQAnalysisPanel() {
                       <p className="text-xs text-slate-500">{selected.subject}</p>
                       <h3 className="font-bold text-slate-800">{selected.topic}</h3>
                       <p className="text-xs text-slate-500 mt-1">{selected.questionCount} saved questions · {selected.totalMarks} total marks</p>
+                      <p className="text-[11px] text-slate-500 mt-1">Marks share: {selected.marksSharePct}% of the selected PYQ set</p>
                     </div>
                     <div className="flex flex-col gap-3 max-h-[620px] overflow-y-auto pr-1">
                       {selected.questions.map((question, index) => (
