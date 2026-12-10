@@ -303,6 +303,7 @@ Do not include any question not found in the source text. If no complete questio
     // A bounded read keeps the dashboard responsive. The response identifies
     // when the cap is reached so users do not mistake a partial index for all PYQs.
     const MAX_RECORDS = 5000;
+    const totalQuestions = await questionRepository.count(filter);
     const records: any[] = await questionRepository.list(filter, MAX_RECORDS, 0);
     const topics = new Map<string, {
       subject: string;
@@ -376,9 +377,9 @@ Do not include any question not found in the source text. If no complete questio
       exam: examName || 'All exams',
       fromYear: input.fromYear,
       toYear: input.toYear,
-      totalQuestions: records.length,
+      totalQuestions,
       topicCount: groupedTopics.length,
-      partial: records.length === MAX_RECORDS,
+      partial: totalQuestions > MAX_RECORDS,
       topics: groupedTopics,
     };
   }
