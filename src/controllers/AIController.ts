@@ -98,6 +98,35 @@ export class AIController {
     }
   }
 
+  async getAdaptivePracticeSolution(req: Request) {
+    try {
+      verifyAuth(req, ['STUDENT']);
+      const { searchParams } = new URL(req.url);
+      const questionId = (searchParams.get('questionId') || '').trim();
+
+      if (!/^[a-f0-9]{24}$/i.test(questionId)) {
+        return errorResponse('A valid question ID is required.', 400);
+      }
+
+      const { questionRepository } = await import('../repositories/QuestionRepository');
+      const question = await questionRepository.findById(questionId);
+      if (!question || question.category !== 'PYQ') {
+        return errorResponse('PYQ not found.', 404);
+      }
+      if (question.answerVerified !== true) {
+        return errorResponse('The answer key for this question has not been verified yet.', 409);
+      }
+
+      return successResponse({
+        questionId: String(question._id),
+        correctAnswer: question.correctAnswer,
+        explanation: question.explanation || '',
+      }, 'Verified answer loaded');
+    } catch (error) {
+      return handleRouteError(error);
+    }
+  }
+
   async getAdaptivePractice(req: Request) {
     try {
       const user = verifyAuth(req, ['STUDENT']);
