@@ -208,12 +208,28 @@ export default function PDFExtractionTab() {
             {pdfResultQuestions.map((q, idx) => (
               <div key={idx} className="p-4 rounded-xl border border-slate-200">
                 <h4 className="font-semibold text-slate-800 text-sm">{idx + 1}. {q.questionText}</h4>
-                <div className="flex flex-wrap gap-2 my-3">
-                  <span className="px-2 py-1 bg-blue-50 text-[10px] rounded text-blue-700 font-semibold">{q.subject || 'General'}</span>
-                  <span className="px-2 py-1 bg-emerald-50 text-[10px] rounded text-emerald-700 font-semibold">{q.topic || 'Unclassified'}</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-3">
+                  <div>
+                    <label className="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Subject · review if needed</label>
+                    <input
+                      value={q.subject || 'General'}
+                      onChange={(event) => setPdfResultQuestions(current => current.map((item, itemIndex) => itemIndex === idx ? { ...item, subject: event.target.value } : item))}
+                      className="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs text-slate-700"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10px] font-semibold uppercase text-slate-500 mb-1">Topic · standardize across years</label>
+                    <input
+                      value={q.topic || 'Unclassified'}
+                      onChange={(event) => setPdfResultQuestions(current => current.map((item, itemIndex) => itemIndex === idx ? { ...item, topic: event.target.value } : item))}
+                      className="w-full px-2.5 py-2 border border-slate-200 rounded-lg text-xs text-slate-700"
+                    />
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-2 mb-3">
                   <span className="px-2 py-1 bg-slate-100 text-[10px] rounded text-slate-600 font-semibold">{q.difficulty || 'MEDIUM'}</span>
-                  <span className={`px-2 py-1 text-[10px] rounded font-semibold ${q.answerVerified ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`}>
-                    {q.answerVerified ? 'Answer key found in source' : 'Answer not verified'}
+                  <span className={`px-2 py-1 text-[10px] rounded font-semibold ${q.answerKeyFound ? 'bg-amber-50 text-amber-700' : 'bg-slate-100 text-slate-600'}`}>
+                    {q.answerKeyFound ? 'Answer key detected · review needed' : 'No answer key detected'}
                   </span>
                 </div>
                 {Array.isArray(q.options) && q.options.length > 0 && (
